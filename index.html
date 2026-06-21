@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="投注统计">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <title>六合彩投注统计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .install-tip {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #2d3436;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .install-tip.show {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .install-tip strong {
+            color: #d63031;
+        }
+        
+        .examples {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .examples h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .example-item {
+            padding: 8px 0;
+            color: #555;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 6px;
+            padding-left: 8px;
+        }
+        
+        .example-item:active {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .input-section {
+            margin-bottom: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            resize: none;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .quick-actions::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .quick-btn {
+            padding: 8px 15px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            color: #666;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:active {
+            background: #e0e0e0;
+            transform: scale(0.95);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-calculate:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-clear {
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        .btn-clear:active {
+            background: #e0e0e0;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .zodiac-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .zodiac-info {
+            flex: 1;
+        }
+        
+        .zodiac-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .zodiac-numbers {
+            font-size: 11px;
+            color: #999;
+            line-height: 1.4;
+        }
+        
+        .zodiac-amount {
+            color: #e74c3c;
+            font-weight: 700;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+        
+        .total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+            text-align: right;
+            font-size: 22px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        
+        .empty-result {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 六合彩投注统计</h1>
+            <div class="subtitle">智能识别 · 快速计算</div>
+        </div>
+        
+        <div class="install-tip" id="installTip">
+            <strong>💡 添加到主屏幕使用更方便：</strong><br>
+            点击底部 <strong>分享</strong> 按钮 → 选择 <strong>"添加到主屏幕"</strong>
+        </div>
+        
+        <div class="examples">
+            <h3>📝 点击示例快速填入</h3>
+            <div class="example-item" onclick="fillExample('22.26.4.14各数5')">
+                ✓ 22.26.4.14各数5
+            </div>
+            <div class="example-item" onclick="fillExample('牛羊兔个30，蛇猪鸡猴个50')">
+                ✓ 牛羊兔个30，蛇猪鸡猴个50
+            </div>
+            <div class="example-item" onclick="fillExample('虎龙鼠各数50牛马狗各数40')">
+                ✓ 虎龙鼠各数50牛马狗各数40
+            </div>
+            <div class="example-item" onclick="fillExample('1.2.3各5，龙共100，马每注20')">
+                ✓ 1.2.3各5，龙共100，马每注20
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <textarea id="betInput" placeholder="请输入投注内容，支持多种格式..."></textarea>
+            
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="appendText('各数')">各数</button>
+                <button class="quick-btn" onclick="appendText('个')">个</button>
+                <button class="quick-btn" onclick="appendText('各')">各</button>
+                <button class="quick-btn" onclick="appendText('.')">.</button>
+                <button class="quick-btn" onclick="appendText('，')">，</button>
+                <button class="quick-btn" onclick="appendText('\n')">换行</button>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-calculate" onclick="calculate()">💰 计算投注</button>
+                <button class="btn-clear" onclick="clearAll()">🗑️ 清空</button>
+            </div>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // 生肖映射数据
+        const zodiacMap = {
+            '马': ['01', '13', '25', '37', '49'],
+            '蛇': ['02', '14', '26', '38'],
+            '龙': ['03', '15', '27', '39'],
+            '兔': ['04', '16', '28', '40'],
+            '虎': ['05', '17', '29', '41'],
+            '牛': ['06', '18', '30', '42'],
+            '鼠': ['07', '19', '31', '43'],
+            '猪': ['08', '20', '32', '44'],
+            '狗': ['09', '21', '33', '45'],
+            '鸡': ['10', '22', '34', '46'],
+            '猴': ['11', '23', '35', '47'],
+            '羊': ['12', '24', '36', '48']
+        };
+
+        const numberToZodiac = {};
+        Object.entries(zodiacMap).forEach(([zodiac, numbers]) => {
+            numbers.forEach(num => {
+                numberToZodiac[num] = zodiac;
+                numberToZodiac[parseInt(num)] = zodiac;
+            });
+        });
+
+        const allZodiacs = Object.keys(zodiacMap);
+
+        class SmartBetParser {
+            constructor() {
+                this.keywords = {
+                    perUnit: ['各', '各数', '每', '每注', '每个', '每码', 'x'],
+                    total: ['共', '总', '总共'],
+                    quantifier: ['个', '只'],
+                    currency: ['元', '块', '蚊']
+                };
+            }
+
+            parse(input) {
+                const result = {};
+                allZodiacs.forEach(z => result[z] = 0);
+                input = this.preprocess(input);
+                const segments = this.splitSegments(input);
+                segments.forEach(segment => {
+                    const bet = this.parseSegment(segment);
+                    if (bet) {
+                        this.applyBet(result, bet);
+                    }
+                });
+                return result;
+            }
+
+            preprocess(input) {
+                return input
+                    .replace(/\s+/g, '')
+                    .replace(/[，；]/g, ',')
+                    .replace(/[。、]/g, '.')
+                    .replace(/元|块|蚊/g, '')
+                    .replace(/[-—]/g, '.')
+                    .toUpperCase();
+            }
+
+            splitSegments(input) {
+                let segments = input.split(/[,;\n]+/);
+                let finalSegments = [];
+                segments.forEach(seg => {
+                    const splits = this.smartSplit(seg);
+                    finalSegments.push(...splits);
+                });
+                return finalSegments.filter(s => s.trim());
+            }
+
+            smartSplit(segment) {
+                const results = [];
+                let pattern = /([^各个共总]+(?:各数?|每注?|个|共|总)\d+)/g;
+                let match;
+                while ((match = pattern.exec(segment)) !== null) {
+                    results.push(match[1]);
+                }
+                return results.length > 0 ? results : [segment];
+            }
+
+            parseSegment(segment) {
+                if (!segment) return null;
+                const tokens = this.tokenize(segment);
+                if (!tokens.numbers && !tokens.zodiacs) return null;
+                if (!tokens.amount) return null;
+                const calcType = this.detectCalcType(segment, tokens);
+                return {
+                    numbers: tokens.numbers || [],
+                    zodiacs: tokens.zodiacs || [],
+                    amount: tokens.amount,
+                    calcType: calcType
+                };
+            }
+
+            tokenize(segment) {
+                const tokens = {
+                    numbers: [],
+                    zodiacs: [],
+                    amount: null,
+                    keywords: []
+                };
+
+                const allNumbers = segment.match(/\d+/g);
+                if (allNumbers) {
+                    tokens.amount = parseInt(allNumbers[allNumbers.length - 1]);
+                }
+
+                const numberPattern = /(\d+)[.\-]?/g;
+                let match;
+                const tempNumbers = [];
+                while ((match = numberPattern.exec(segment)) !== null) {
+                    const num = parseInt(match[1]);
+                    if (num >= 1 && num <= 49 && match[1] !== tokens.amount.toString()) {
+                        tempNumbers.push(num.toString().padStart(2, '0'));
+                    }
+                }
+
+                tokens.numbers = [...new Set(tempNumbers)];
+                const amountStr = tokens.amount ? tokens.amount.toString().padStart(2, '0') : '';
+                if (tokens.amount && tokens.amount <= 49) {
+                    tokens.numbers = tokens.numbers.filter(n => n !== amountStr);
+                }
+
+                allZodiacs.forEach(zodiac => {
+                    if (segment.includes(zodiac)) {
+                        tokens.zodiacs.push(zodiac);
+                    }
+                });
+
+                return tokens;
+            }
+
+            detectCalcType(segment, tokens) {
+                if (/各数|每注|每个|每码/.test(segment)) {
+                    return 'perNumber';
+                }
+                if (/共|总/.test(segment)) {
+                    return 'totalPerZodiac';
+                }
+                if (tokens.zodiacs.length > 0 && tokens.numbers.length === 0 && /个/.test(segment)) {
+                    return 'totalPerZodiac';
+                }
+                if (tokens.zodiacs.length > 0 && /各/.test(segment)) {
+                    return 'perNumber';
+                }
+                if (tokens.numbers.length > 0) {
+                    return 'perNumber';
+                }
+                if (tokens.zodiacs.length > 0) {
+                    return 'totalPerZodiac';
+                }
+                return 'perNumber';
+            }
+
+            applyBet(result, bet) {
+                const { numbers, zodiacs, amount, calcType } = bet;
+                if (numbers.length > 0) {
+                    numbers.forEach(num => {
+                        const zodiac = numberToZodiac[num];
+                        if (zodiac) {
+                            result[zodiac] += amount;
+                        }
+                    });
+                }
+                if (zodiacs.length > 0) {
+                    zodiacs.forEach(zodiac => {
+                        if (calcType === 'perNumber') {
+                            result[zodiac] += amount * zodiacMap[zodiac].length;
+                        } else {
+                            result[zodiac] += amount;
+                        }
+                    });
+                }
+            }
+        }
+
+        const parser = new SmartBetParser();
+
+        function calculate() {
+            const input = document.getElementById('betInput').value;
+            if (!input.trim()) {
+                alert('请输入投注内容');
+                return;
+            }
+            
+            try {
+                const result = parser.parse(input);
+                displayResult(result);
+                
+                // iOS触觉反馈
+                if (window.navigator.vibrate) {
+                    window.navigator.vibrate(10);
+                }
+            } catch (error) {
+                alert('解析出错，请检查输入格式');
+                console.error(error);
+            }
+        }
+
+        function displayResult(result) {
+            const resultDiv = document.getElementById('result');
+            let html = '<h3>📊 统计结果</h3>';
+            let total = 0;
+            let hasResult = false;
+            
+            for (let [zodiac, amount] of Object.entries(result)) {
+                if (amount > 0) {
+                    hasResult = true;
+                    const numbers = zodiacMap[zodiac].join(' ');
+                    html += `
+                        <div class="zodiac-item">
+                            <div class="zodiac-info">
+                                <div class="zodiac-name">${zodiac}</div>
+                                <div class="zodiac-numbers">${numbers}</div>
+                            </div>
+                            <div class="zodiac-amount">${amount}</div>
+                        </div>
+                    `;
+                    total += amount;
+                }
+            }
+            
+            if (!hasResult) {
+                html += '<div class="empty-result">未识别到有效投注</div>';
+            } else {
+                html += `<div class="total">总计：${total} 元</div>`;
+            }
+            
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('show');
+        }
+
+        function clearAll() {
+            document.getElementById('betInput').value = '';
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('show');
+        }
+
+        function fillExample(text) {
+            document.getElementById('betInput').value = text;
+            calculate();
+        }
+
+        function appendText(text) {
+            const input = document.getElementById('betInput');
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const value = input.value;
+            input.value = value.substring(0, start) + text + value.substring(end);
+            input.selectionStart = input.selectionEnd = start + text.length;
+            input.focus();
+        }
+
+        // 检测是否在独立模式运行
+        window.addEventListener('load', () => {
+            const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+            
+            if (!isStandalone) {
+                document.getElementById('installTip').classList.add('show');
+            }
+            
+            // 自动聚焦输入框
+            setTimeout(() => {
+                document.getElementById('betInput').focus();
+            }, 500);
+        });
+
+        // 注册Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
